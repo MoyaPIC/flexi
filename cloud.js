@@ -5,7 +5,7 @@ let client=null, config=null, running=false, session=null, conflict=false, start
 const cfgKey='flexi-cloud-config-v1';
 const status=t=>$('syncStatus').textContent=t;
 const payload=()=>({version:1,categories:state.categories,expenses:state.expenses});
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const identity=()=>config.url+'|'+session.user.id;
 const show=()=>{$('cloudSetup').classList.toggle('hide',!!client);$('cloudAuth').classList.toggle('hide',!client||!!session);$('cloudControls').classList.toggle('hide',!session);$('cloudConflict').classList.toggle('hide',!conflict||!session)};
 function safeConfig(url,key){
