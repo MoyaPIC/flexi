@@ -4,7 +4,7 @@ const SCOPE='https://www.googleapis.com/auth/drive.appdata https://www.googleapi
 const API='https://www.googleapis.com/drive/v3',UPLOAD='https://www.googleapis.com/upload/drive/v3/files';
 let token='',expires=0,account=null,clientId='',running=false,conflict=false,initialized=false,timer;
 const status=t=>$('syncStatus').textContent=t;
-const payload=()=>({version:1,categories:state.categories,expenses:state.expenses});
+const payload=()=>({version:1,categories:state.categories,expenses:state.expenses,splits:state.splits||[]});
 const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
 const hash=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonical(x))))),b=>b.toString(16).padStart(2,'0')).join('');
 const binding=()=> 'drive|'+clientId+'|'+account.sub;
@@ -44,7 +44,7 @@ async function saveSnapshot(data,parents){
  const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify(meta),'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n',JSON.stringify({parents,payload:data}),'\r\n--'+boundary+'--\r\n']);
  return request(UPLOAD+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});
 }
-function pristine(){return !state.expenses.length&&JSON.stringify(state.categories.map(c=>c.name))===JSON.stringify(['Alimentación','Transporte','Servicios','Hogar','Salud','Educación','Ocio','Otros'])}
+function pristine(){return !state.expenses.length&&!(state.splits||[]).length&&JSON.stringify(state.categories.map(c=>c.name))===JSON.stringify(['Alimentación','Transporte','Servicios','Hogar','Salud','Educación','Ocio','Otros'])}
 function flag(heads){
  conflict=true;const sel=$('driveVersions');sel.replaceChildren();
  for(const h of heads){const o=document.createElement('option');o.value=h.id;o.textContent=new Date(h.createdTime).toLocaleString('es-AR')+' · '+h.id.slice(-6);sel.append(o)}
@@ -80,7 +80,7 @@ async function sync(choice){
    id=(await saveSnapshot(data,[])).id;
   }
   if(next!==data&&(!$('add').classList.contains('hide')||busy))throw Error('Terminá de editar el gasto y sincronizá nuevamente.');
-  await persist({categories:next.categories,expenses:next.expenses,sync:{binding:bind,head:id,dirty:false}});
+  await persist({categories:next.categories,expenses:next.expenses,splits:next.splits||[],sync:{binding:bind,head:id,dirty:false}});
   if(next!==data)render();
   conflict=false;status('Sincronizado con '+account.email+' · '+new Date().toLocaleTimeString('es-AR'));
  })}catch(e){status('Sin sincronizar: '+e.message+' Los datos locales se conservan.')}finally{running=false;show()}
