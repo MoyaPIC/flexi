@@ -18,3 +18,6 @@ Registrar > Tomar foto solicita la cámara trasera en móviles compatibles; Eleg
 ## Privacidad
 https://moyapic.github.io/flexi/privacy.html
 Los gastos nunca se suben a GitHub. La integración Supabase anterior ya no se carga.
+
+## Flexi 4.0
+Movimientos con tipo ingreso o egreso; los gastos anteriores sin tipo se consideran egresos. Saldo del período, comparación gráfica, filtros de categoría y tipo, lista desplazable. Reporte PDF financiero incluye todos los movimientos del período independientemente del filtro de pantalla. Categorías compartidas editables. Divisor de juntadas en partes iguales con ajuste de centavos, sugerencias de transferencias, historial y compartir. Las juntadas no crean movimientos personales automáticamente. El historial se incluye en las copias JSON y en Google Drive. Tema claro, oscuro o sistema guardado localmente. Actualizar todos los dispositivos antes de sincronizar: clientes anteriores no reconocen el historial nuevo.
